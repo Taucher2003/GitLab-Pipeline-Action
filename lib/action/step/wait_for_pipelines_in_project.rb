@@ -37,7 +37,19 @@ module GitlabPipelineAction
       end
 
       def processable_pipelines?
-        running_pipelines? || pending_pipelines?
+        retries = 0
+
+        begin
+          running_pipelines? || pending_pipelines?
+        rescue Gitlab::Error::Error => e
+          puts "Ignoring the following error: #{e}"
+          true
+        rescue OpenSSL::SSL::SSLError => e
+          retries += 1
+          raise e unless retries <= 5
+
+          retry
+        end
       end
 
       def running_pipelines?
