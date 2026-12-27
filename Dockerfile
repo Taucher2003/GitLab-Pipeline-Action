@@ -1,4 +1,4 @@
-FROM ruby:3.4.13
+FROM ruby:4.1.0
 
 WORKDIR /gitlab_pipeline_action
 COPY Gemfile Gemfile.lock ./
